@@ -18,9 +18,9 @@ export function BoxDetail({ box, deliveryLine }: { box: BoxView; deliveryLine: R
   return (
     <article className="detail enter" aria-labelledby="detail-title">
       <div className="visual" style={{ background: c.ground, flexBasis: 440, minWidth: 290 }}>
-        {box.photoUrl ? (
+        {box.photoLarge ? (
            
-          <img className="box-photo-big" src={box.photoUrl} alt={`Photo de la ${box.name}`} />
+          <img className="box-photo-big" src={box.photoLarge} alt={`Photo de la ${box.name}`} />
         ) : (
           <>
             <div className={open ? "big-box open" : "big-box"} aria-hidden="true">

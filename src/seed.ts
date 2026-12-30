@@ -1,13 +1,8 @@
-// Données de départ. Ne fait rien si la base contient déjà quelque chose, pour pouvoir être
-// relancé à chaque déploiement sans écraser ce qu'Annette a saisi dans l'admin.
-// Les livres et les box créés ici sont des EXEMPLES (isSample) : l'admin propose de les supprimer.
-import "dotenv/config";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
-
-const db = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+// Données de départ, lancées par `payload run src/seed.ts` (à chaque build).
+// Ne fait rien si la base contient déjà des livres, des box ou des catégories : ce qu'Annette saisit
+// dans l'admin n'est jamais écrasé. Les livres et les box créés ici sont des EXEMPLES (case « Fiche d'exemple »).
+import { getPayload } from "payload";
+import config from "@payload-config";
 
 const categories: [string, string, string][] = [
   ["roman", "Roman", "Des histoires qui t\u2019emportent, à lire d\u2019une traite ou chapitre après chapitre."],
@@ -48,27 +43,32 @@ const boxes: X[] = [
 ];
 
 async function main() {
-  const [c, b, x] = await Promise.all([db.category.count(), db.book.count(), db.box.count()]);
-  if (c + b + x > 0) {
+  const payload = await getPayload({ config });
+  const counts = await Promise.all(
+    (["categories", "books", "boxes"] as const).map((collection) => payload.count({ collection }).then((r) => r.totalDocs)),
+  );
+  if (counts.some((n) => n > 0)) {
     console.log("Base déjà remplie : rien à faire.");
     return;
   }
-  const ids: Record<string, string> = {};
+  const ids: Record<string, number> = {};
   for (const [i, [slug, name, blurb]] of categories.entries()) {
-    ids[slug] = (await db.category.create({ data: { slug, name, blurb, position: i + 1 } })).id;
+    ids[slug] = (await payload.create({ collection: "categories", data: { slug, name, blurb, position: i + 1 } })).id;
   }
   for (const [slug, title, author, price, publisher, year, cat, availability, featured, summary] of books) {
-    await db.book.create({ data: { slug, title, author, price, publisher, year, categoryId: ids[cat], availability, featured, summary, isSample: true } });
+    await payload.create({
+      collection: "books",
+      data: { slug, title, author, price, publisher, year, category: ids[cat], availability, featured, summary, isSample: true },
+    });
   }
   for (const [i, [slug, name, price, audience, availability, line, items, color, featured]] of boxes.entries()) {
-    await db.box.create({ data: { slug, name, price, audience, availability, line, items, color, featured, position: i + 1, isSample: true } });
+    await payload.create({
+      collection: "boxes",
+      data: { slug, name, price, audience, availability, line, items: items.join("\n"), color, featured, position: i + 1, isSample: true },
+    });
   }
   console.log(`Exemples créés : ${categories.length} catégories, ${books.length} livres, ${boxes.length} box.`);
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => db.$disconnect());
+await main();
+process.exit(0);

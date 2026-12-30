@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${book.title}, ${book.author}`,
     description: book.summary?.slice(0, 160) || undefined,
-    openGraph: book.coverUrl ? { images: [book.coverUrl] } : undefined,
+    openGraph: book.coverLarge ? { images: [book.coverLarge] } : undefined,
   };
 }
 
@@ -37,7 +37,7 @@ export default async function BookPage({ params }: Props) {
       </div>
       <article className="detail enter" aria-labelledby="detail-title">
         <div className="visual" style={{ background: tone }}>
-          <Cover url={book.coverUrl} index={1} iconSize={48} />
+          <Cover url={book.coverLarge} index={1} iconSize={48} />
         </div>
         <div className="content">
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

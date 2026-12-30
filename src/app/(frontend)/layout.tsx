@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   icons: { icon: "/logo-lba.png" },
 };
 
+// Lecture de la base à chaque visite : les changements faits dans l'admin sont visibles tout de suite.
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = { themeColor: "#CC2226" };
 
 async function Site({ children }: { children: React.ReactNode }) {

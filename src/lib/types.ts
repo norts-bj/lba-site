@@ -16,7 +16,6 @@ export type CategoryView = {
   name: string;
   blurb: string | null;
   position: number;
-  bookCount: number;
 };
 
 export type BookView = {
@@ -31,7 +30,8 @@ export type BookView = {
   category: string | null;
   availability: AvailabilityKey;
   summary: string | null;
-  coverUrl: string | null;
+  coverUrl: string | null; // photo réduite (listes)
+  coverLarge: string | null; // photo entière (fiche)
   featured: boolean;
   isSample: boolean;
   createdAt: string;
@@ -47,6 +47,7 @@ export type BoxView = {
   line: string | null;
   items: string[];
   photoUrl: string | null;
+  photoLarge: string | null;
   color: BoxColorKey;
   featured: boolean;
   position: number;

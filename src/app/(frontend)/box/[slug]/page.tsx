@@ -11,7 +11,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const box = await getBox(decodeURIComponent((await params).slug));
   if (!box) return { title: "Box introuvable" };
-  return { title: box.name, description: box.line || undefined, openGraph: box.photoUrl ? { images: [box.photoUrl] } : undefined };
+  return { title: box.name, description: box.line || undefined, openGraph: box.photoLarge ? { images: [box.photoLarge] } : undefined };
 }
 
 export default async function BoxPage({ params }: Props) {

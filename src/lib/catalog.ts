@@ -1,125 +1,109 @@
 import "server-only";
-import { connection } from "next/server";
-import { db } from "./db";
+import { getPayload, type Where } from "payload";
+import config from "@payload-config";
 import type { BookView, BoxView, CategoryView, SearchIndex, Settings } from "./types";
-import type { Prisma } from "@/generated/prisma/client";
+import type { Book, Box, Category, Media } from "@/payload-types";
+import type { AudienceKey, AvailabilityKey, BoxColorKey } from "./format";
 
-// Lectures de la base. connection() : on lit à chaque requête, jamais pendant le build,
-// pour que les changements de l'admin soient visibles tout de suite.
+// Lectures du catalogue via l'API locale de Payload (sans passer par le réseau).
 
-export const SETTING_KEYS = ["whatsappNumber", "email", "socials", "hours", "delivery", "payment", "boxPrice"] as const;
+const payload = () => getPayload({ config });
+
+function mediaUrl(m: number | Media | null | undefined, size?: "card") {
+  if (!m || typeof m === "number") return null;
+  return (size && m.sizes?.[size]?.url) || m.url || null;
+}
+
+function catOf(c: number | Category | null | undefined) {
+  return c && typeof c === "object" ? c : null;
+}
+
+function bookView(b: Book): BookView {
+  const c = catOf(b.category);
+  return {
+    id: String(b.id),
+    slug: b.slug || String(b.id),
+    title: b.title,
+    author: b.author,
+    price: b.price,
+    publisher: b.publisher || null,
+    year: b.year ?? null,
+    categoryId: c ? String(c.id) : typeof b.category === "number" ? String(b.category) : null,
+    category: c?.name ?? null,
+    availability: b.availability as AvailabilityKey,
+    summary: b.summary || null,
+    coverUrl: mediaUrl(b.cover, "card"),
+    coverLarge: mediaUrl(b.cover),
+    featured: !!b.featured,
+    isSample: !!b.isSample,
+    createdAt: b.createdAt,
+  };
+}
+
+function boxView(b: Box): BoxView {
+  return {
+    id: String(b.id),
+    slug: b.slug || String(b.id),
+    name: b.name,
+    price: b.price ?? null,
+    audience: b.audience as AudienceKey,
+    availability: b.availability as AvailabilityKey,
+    line: b.line || null,
+    items: (b.items || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    photoUrl: mediaUrl(b.photo, "card"),
+    photoLarge: mediaUrl(b.photo),
+    color: b.color as BoxColorKey,
+    featured: !!b.featured,
+    position: b.position || 0,
+    isSample: !!b.isSample,
+  };
+}
 
 export async function getSettings(): Promise<Settings> {
-  await connection();
-  const rows = await db.setting.findMany();
-  const map = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Record<string, string>;
+  const s = await (await payload()).findGlobal({ slug: "settings" });
   return {
-    whatsappNumber: map.whatsappNumber || "",
-    email: map.email || "",
-    socials: map.socials || "",
-    hours: map.hours || "",
-    delivery: map.delivery || "",
-    payment: map.payment || "",
-    boxPrice: map.boxPrice || "",
+    whatsappNumber: (s.whatsappNumber || "").replace(/\D/g, ""),
+    email: s.email || "",
+    socials: s.socials || "",
+    hours: s.hours || "",
+    delivery: s.delivery || "",
+    payment: s.payment || "",
+    boxPrice: s.boxPrice || "",
   };
 }
 
 export async function getCategories(): Promise<CategoryView[]> {
-  await connection();
-  const rows = await db.category.findMany({
-    orderBy: [{ position: "asc" }, { name: "asc" }],
-    include: { _count: { select: { books: true } } },
-  });
-  return rows.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    name: c.name,
-    blurb: c.blurb,
-    position: c.position,
-    bookCount: c._count.books,
-  }));
+  const { docs } = await (await payload()).find({ collection: "categories", sort: ["position", "name"], limit: 200, depth: 0 });
+  return docs.map((c) => ({ id: String(c.id), slug: c.slug || String(c.id), name: c.name, blurb: c.blurb || null, position: c.position || 0 }));
 }
 
-const bookInclude = { category: { select: { name: true } } } satisfies Prisma.BookInclude;
-type BookRow = Prisma.BookGetPayload<{ include: typeof bookInclude }>;
-
-function bookView(b: BookRow): BookView {
-  return {
-    id: b.id,
-    slug: b.slug,
-    title: b.title,
-    author: b.author,
-    price: b.price,
-    publisher: b.publisher,
-    year: b.year,
-    categoryId: b.categoryId,
-    category: b.category?.name ?? null,
-    availability: b.availability,
-    summary: b.summary,
-    coverUrl: b.coverUrl,
-    featured: b.featured,
-    isSample: b.isSample,
-    createdAt: b.createdAt.toISOString(),
-  };
-}
-
-export async function getBooks(where: Prisma.BookWhereInput = {}): Promise<BookView[]> {
-  await connection();
-  const rows = await db.book.findMany({ where, include: bookInclude, orderBy: [{ createdAt: "desc" }] });
-  return rows.map(bookView);
+export async function getBooks(where: Where = {}): Promise<BookView[]> {
+  const { docs } = await (await payload()).find({ collection: "books", where, sort: "-createdAt", limit: 1000, depth: 1 });
+  return docs.map(bookView);
 }
 
 export async function getBook(slug: string): Promise<BookView | null> {
-  await connection();
-  const row = await db.book.findUnique({ where: { slug }, include: bookInclude });
-  return row ? bookView(row) : null;
-}
-
-type BoxRow = Prisma.BoxGetPayload<object>;
-function boxView(b: BoxRow): BoxView {
-  return {
-    id: b.id,
-    slug: b.slug,
-    name: b.name,
-    price: b.price,
-    audience: b.audience,
-    availability: b.availability,
-    line: b.line,
-    items: b.items,
-    photoUrl: b.photoUrl,
-    color: b.color,
-    featured: b.featured,
-    position: b.position,
-    isSample: b.isSample,
-  };
+  const { docs } = await (await payload()).find({ collection: "books", where: { slug: { equals: slug } }, limit: 1, depth: 1 });
+  return docs[0] ? bookView(docs[0]) : null;
 }
 
 export async function getBoxes(): Promise<BoxView[]> {
-  await connection();
-  const rows = await db.box.findMany({ orderBy: [{ position: "asc" }, { createdAt: "asc" }] });
-  return rows.map(boxView);
+  const { docs } = await (await payload()).find({ collection: "boxes", sort: ["position", "createdAt"], limit: 200, depth: 1 });
+  return docs.map(boxView);
 }
 
 export async function getBox(slug: string): Promise<BoxView | null> {
-  await connection();
-  const row = await db.box.findUnique({ where: { slug } });
-  return row ? boxView(row) : null;
+  const { docs } = await (await payload()).find({ collection: "boxes", where: { slug: { equals: slug } }, limit: 1, depth: 1 });
+  return docs[0] ? boxView(docs[0]) : null;
 }
 
 export async function getSearchIndex(): Promise<SearchIndex> {
-  await connection();
-  const [books, boxes] = await Promise.all([
-    db.book.findMany({
-      select: { slug: true, title: true, author: true, publisher: true, category: { select: { name: true } } },
-      orderBy: { title: "asc" },
-    }),
-    db.box.findMany({
-      select: { slug: true, name: true, line: true, audience: true, items: true },
-      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
-    }),
-  ]);
+  const [books, boxes] = await Promise.all([getBooks(), getBoxes()]);
   return {
-    books: books.map((b) => ({ slug: b.slug, title: b.title, author: b.author, publisher: b.publisher, category: b.category?.name ?? null })),
-    boxes,
+    books: books.map((b) => ({ slug: b.slug, title: b.title, author: b.author, publisher: b.publisher, category: b.category })),
+    boxes: boxes.map((b) => ({ slug: b.slug, name: b.name, line: b.line, audience: b.audience, items: b.items })),
   };
 }
