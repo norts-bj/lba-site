@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fredoka, Nunito } from "next/font/google";
-import { Suspense } from "react";
 import { getSearchIndex, getSettings } from "@/lib/catalog";
 import { SiteProvider } from "@/components/site-provider";
 import { Footer, Header, MobileBar } from "@/components/header";
@@ -37,9 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${fredoka.variable} ${nunito.variable} ${caveat.variable}`}>
       <body>
-        <Suspense fallback={<p className="wrap" style={{ padding: 40, fontWeight: 700 }}>Chargement…</p>}>
-          <Site>{children}</Site>
-        </Suspense>
+        <Site>{children}</Site>
       </body>
     </html>
   );

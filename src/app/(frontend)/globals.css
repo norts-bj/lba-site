@@ -105,10 +105,10 @@ legend { padding: 0; margin-bottom: 10px; font-family: var(--title); font-weight
 .site-header .wrap { padding-top: 8px; padding-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
 .site-header .logo img { display: block; width: 74px; height: auto; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--title); font-weight: 600; font-size: 17px; }
-.nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
-.nav a.pill { padding: 0 16px; border: var(--line); border-radius: 999px; }
-.nav a.pill[aria-current="page"] { box-shadow: 3px 3px 0 var(--ink); }
-.nav a.plain[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2.5px; }
+.nav > a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; }
+.nav > a.pill { padding: 0 16px; border: var(--line); border-radius: 999px; }
+.nav > a.pill[aria-current="page"] { box-shadow: 3px 3px 0 var(--ink); }
+.nav > a.plain[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2.5px; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; border: var(--line); background: var(--miel); padding: 0; }
 
 /* ---------- Recherche ---------- */
@@ -169,7 +169,7 @@ legend { padding: 0; margin-bottom: 10px; font-family: var(--title); font-weight
 .hero h1 .tag.b { background: var(--rose); transform: rotate(2deg); }
 .hero p { margin: 0; max-width: 540px; font-size: 20px; font-weight: 600; }
 .hero .art { flex: 1 1 360px; min-width: 280px; max-width: 460px; margin: 0 auto; position: relative; height: 440px; }
-.hero .art .disc { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; background: var(--ciel); border: 3px solid var(--ink); }
+.hero .art .disc { position: absolute; left: 50%; top: 50%; width: min(84%, 380px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ciel); border: 3px solid var(--ink); }
 .hero .art img { position: absolute; left: 50%; top: 50%; width: 360px; max-width: 90%; transform: translate(-50%, -48%); height: auto; }
 .hero .art .float { animation: float 5s ease-in-out infinite; }
 .sticker { position: absolute; padding: 8px 14px; background: #fff; border: var(--line); border-radius: 14px; font-family: var(--title); font-weight: 600; font-size: 17px; box-shadow: 4px 4px 0 var(--ink); animation: bob 3.6s ease-in-out infinite; }
@@ -186,14 +186,14 @@ legend { padding: 0; margin-bottom: 10px; font-family: var(--title); font-weight
 .item-card p { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-soft); }
 .item-card .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; }
 .price { font-family: var(--title); font-weight: 700; font-size: 20px; }
-.mini-cover { position: relative; width: 106px; height: 150px; display: flex; align-items: center; justify-content: center; background: #fff; border: var(--line); border-radius: 4px 8px 8px 4px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); overflow: hidden; }
+.cover.mini-cover { position: relative; width: 106px; height: 150px; display: flex; align-items: center; justify-content: center; background: #fff; border: var(--line); border-radius: 4px 8px 8px 4px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-3deg); overflow: hidden; }
 
 .reco { background: #fff; border: var(--line); border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 12px; transform: rotate(1.5deg); box-shadow: 5px 5px 0 var(--ink); }
 .reco .name { font-family: var(--title); font-size: 30px; font-weight: 700; line-height: 1.1; }
 .gift-card { position: relative; width: 320px; max-width: 100%; padding: 34px 28px 26px; background: #fff; border: var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-3deg); }
 .gift-card .tape { position: absolute; left: 50%; top: -16px; margin-left: -45px; width: 90px; height: 28px; background: rgba(249, 198, 118, .85); border: 2px solid var(--ink); transform: rotate(4deg); }
 .gift-card .to { margin-top: 10px; font-family: var(--hand); font-size: 38px; font-weight: 700; line-height: 1; }
-.gift-card .msg { margin: 10px 0 0; font-family: var(--hand); font-size: 26px; font-weight: 600; line-height: 1.2; min-height: 96px; white-space: pre-line; overflow-wrap: anywhere; }
+.gift-card .gift-msg { margin: 10px 0 0; font-family: var(--hand); font-size: 26px; font-weight: 600; line-height: 1.2; min-height: 96px; white-space: pre-line; overflow-wrap: anywhere; }
 .gift-card .sign { margin-top: 14px; padding-top: 10px; border-top: 2px dashed var(--ink); font-weight: 800; font-size: 12px; }
 
 /* ---------- Couvertures ---------- */
@@ -324,7 +324,7 @@ legend { padding: 0; margin-bottom: 10px; font-family: var(--title); font-weight
 .faq details > div, .faq details > p { margin: 0; padding: 0 20px 18px; font-weight: 600; }
 
 /* ---------- Pages de texte ---------- */
-.page-head { padding: 48px 0 28px; display: flex; flex-direction: column; gap: 14px; }
+.page-head { padding-top: 48px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 14px; }
 .page-head h1 { font-size: clamp(44px, 6vw, 64px); font-weight: 700; }
 .page-head p { margin: 0; max-width: 640px; font-size: 19px; font-weight: 600; }
 .contact-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }

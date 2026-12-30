@@ -7,9 +7,9 @@ import { HELLO, useSite } from "./site-provider";
 export function ContactForm() {
   const { wa } = useSite();
   const [name, setName] = useState("");
-  const [topic, setTopic] = useState("une commande");
+  const [topic, setTopic] = useState("d\u2019une commande");
   const [msg, setMsg] = useState("");
-  const text = HELLO + (name.trim() ? "c\u2019est " + name.trim() + ". " : "") + "Je vous écris à propos de " + topic + "." + (msg.trim() ? "\n" + msg.trim() : "");
+  const text = HELLO + (name.trim() ? "c\u2019est " + name.trim() + ". " : "") + "je vous écris à propos " + topic + "." + (msg.trim() ? "\n" + msg.trim() : "");
   return (
     <div className="panel miel split">
       <div className="main" style={{ gap: 14 }}>
@@ -24,11 +24,11 @@ export function ContactForm() {
         <div className="field">
           <label htmlFor="c-topic">C&apos;est à propos de</label>
           <select id="c-topic" className="input" value={topic} onChange={(e) => setTopic(e.target.value)}>
-            <option value="une commande">Une commande</option>
-            <option value="un conseil de lecture">Un conseil de lecture</option>
-            <option value="une box">Une box</option>
-            <option value="la livraison">La livraison</option>
-            <option value="autre chose">Autre chose</option>
+            <option value="d’une commande">Une commande</option>
+            <option value="d’un conseil de lecture">Un conseil de lecture</option>
+            <option value="d’une box">Une box</option>
+            <option value="de la livraison">La livraison</option>
+            <option value="d’autre chose">Autre chose</option>
           </select>
         </div>
         <div className="field">

@@ -79,7 +79,7 @@ export function Gift({ boxes }: { boxes: BoxView[] }) {
             <div className="tape" aria-hidden="true" />
             <div style={{ fontFamily: "var(--title)", fontWeight: 600, fontSize: 13, letterSpacing: ".1em", color: "var(--red)" }}>{gb.name.toUpperCase()}</div>
             <div className="to">Pour {t || "toi"},</div>
-            <p className="msg">{m || "Ton petit mot s\u2019affichera ici, tel qu\u2019il sera écrit sur la carte."}</p>
+            <p className="gift-msg">{m || "Ton petit mot s\u2019affichera ici, tel qu\u2019il sera écrit sur la carte."}</p>
             <div className="sign">Glissée dans ta box par Les Box d&apos;Ameley</div>
           </div>
         </div>
