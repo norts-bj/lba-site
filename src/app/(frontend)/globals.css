@@ -132,6 +132,10 @@ legend { padding: 0; margin-bottom: 10px; font-family: var(--title); font-weight
 .site-footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-weight: 700; font-size: 14px; }
 .site-footer a { color: #fff; display: inline-flex; align-items: center; min-height: 44px; }
 .site-footer .admin-link { opacity: .65; }
+.site-footer .signature { padding-top: 14px; padding-bottom: 20px; border-top: 1px solid rgba(255,255,255,.12); justify-content: center; }
+.site-footer .signature a { gap: 10px; font-size: 13px; font-weight: 600; opacity: .8; transition: opacity .2s; }
+.site-footer .signature a:hover { opacity: 1; }
+.site-footer .norts-logo { display: block; width: 64px; height: auto; }
 .mbar { display: none; position: sticky; bottom: 0; z-index: 25; gap: 8px; padding: 10px 12px; background: #fff; border-top: var(--line); }
 .mbar a { flex: 1 1 0; min-height: 46px; }
 
